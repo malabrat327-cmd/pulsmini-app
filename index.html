@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,12 +7,13 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --neon-red: #ff0836;
-            --neon-red-bright: #ff3b5c;
-            --neon-red-dark: #5e0012;
-            --neon-green: #00ff88;
-            --bg-black: #040204;
-            --panel-bg: rgba(14, 4, 8, 0.78);
+            --red-neon: #ff123c;
+            --red-bright: #ff476a;
+            --red-mid: #b30022;
+            --red-dark: #280209;
+            --green-neon: #29e857;
+            --green-dark: #072611;
+            --bg-void: #030102;
         }
 
         * {
@@ -25,7 +25,7 @@
         }
 
         html, body {
-            background-color: var(--bg-black);
+            background-color: var(--bg-void);
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             min-height: 100vh;
@@ -33,669 +33,869 @@
             position: relative;
         }
 
-        /* Слои фоновой визуализации */
-        .bg-scene {
+        /* Фоновая кибер-сцена, глобус и силуэты участников */
+        #bg-scene-canvas {
             position: fixed;
             inset: 0;
+            width: 100%;
+            height: 100%;
             z-index: 0;
-            overflow: hidden;
             pointer-events: none;
-            background:
-                radial-gradient(circle at 50% 24%, rgba(255, 8, 54, 0.26) 0%, rgba(120, 0, 22, 0.14) 36%, rgba(4, 2, 4, 0.96) 74%),
-                linear-gradient(180deg, #070204 0%, #120206 48%, #050204 100%);
         }
 
-        /* Кибер-дорожки по бокам */
-        .circuit-layer {
-            position: absolute;
-            inset: 0;
-            opacity: 0.55;
-            background-image:
-                linear-gradient(90deg, rgba(255, 8, 54, 0.22) 1px, transparent 1px),
-                linear-gradient(rgba(255, 8, 54, 0.14) 1px, transparent 1px);
-            background-size: 44px 44px;
-            mask-image: radial-gradient(circle at 50% 35%, transparent 22%, black 78%);
-            -webkit-mask-image: radial-gradient(circle at 50% 35%, transparent 22%, black 78%);
-        }
-
-        /* Сетевой горизонт / глобус в средней части */
-        .globe-horizon {
-            position: absolute;
-            left: 50%;
-            top: 47%;
-            transform: translateX(-50%);
-            width: 155vw;
-            max-width: 920px;
-            aspect-ratio: 1 / 1;
-            border-radius: 50%;
-            background:
-                radial-gradient(circle at 50% 18%, rgba(255, 24, 68, 0.45) 0%, rgba(165, 0, 30, 0.22) 34%, rgba(10, 2, 5, 0.92) 68%, transparent 72%),
-                repeating-linear-gradient(90deg, rgba(255, 40, 80, 0.18) 0 1px, transparent 1px 36px),
-                repeating-linear-gradient(0deg, rgba(255, 40, 80, 0.14) 0 1px, transparent 1px 28px);
-            box-shadow:
-                0 -6px 36px rgba(255, 12, 56, 0.45),
-                inset 0 14px 40px rgba(255, 50, 90, 0.35);
-            opacity: 0.72;
-        }
-
-        /* Силуэты участников внизу фоновой сцены */
-        .crowd-silhouettes {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 44%;
-            background:
-                radial-gradient(ellipse at 50% 100%, rgba(255, 10, 54, 0.24) 0%, transparent 70%),
-                linear-gradient(to top, rgba(4, 1, 3, 0.96) 15%, rgba(18, 3, 8, 0.55) 65%, transparent 100%);
-        }
-
-        .crowd-silhouettes::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            opacity: 0.55;
-            background-image:
-                radial-gradient(circle at 50% 34%, rgba(255, 30, 70, 0.5) 0 18px, rgba(12, 3, 6, 0.95) 19px 46px, transparent 47px),
-                radial-gradient(circle at 26% 44%, rgba(255, 20, 60, 0.35) 0 14px, rgba(10, 2, 5, 0.95) 15px 38px, transparent 39px),
-                radial-gradient(circle at 74% 44%, rgba(255, 20, 60, 0.35) 0 14px, rgba(10, 2, 5, 0.95) 15px 38px, transparent 39px),
-                radial-gradient(circle at 13% 54%, rgba(10, 2, 5, 0.92) 0 32px, transparent 33px),
-                radial-gradient(circle at 87% 54%, rgba(10, 2, 5, 0.92) 0 32px, transparent 33px),
-                radial-gradient(circle at 38% 52%, rgba(12, 3, 6, 0.92) 0 34px, transparent 35px),
-                radial-gradient(circle at 62% 52%, rgba(12, 3, 6, 0.92) 0 34px, transparent 35px);
-        }
-
-        /* Снежинки поверх фона */
+        /* Слой тонких снежинок поверх фона */
         #snow-canvas {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
-            pointer-events: none;
             z-index: 2;
+            pointer-events: none;
         }
 
-        /* Основной контейнер */
-        .app-container {
+        .app-shell {
             position: relative;
             z-index: 10;
-            max-width: 460px;
+            max-width: 450px;
             margin: 0 auto;
             min-height: 100vh;
-            padding: 14px 16px 22px;
+            padding: 12px 14px 18px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            gap: 14px;
-        }
-
-        /* Верхняя панель: профиль слева, переключатель RU | EN справа */
-        .top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             gap: 10px;
         }
 
-        .user-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            padding: 5px 13px 5px 6px;
-            background: var(--panel-bg);
-            border: 1px solid rgba(255, 20, 60, 0.55);
-            border-radius: 999px;
-            box-shadow: 0 0 14px rgba(255, 8, 54, 0.25), inset 0 0 10px rgba(255, 8, 54, 0.12);
-            backdrop-filter: blur(8px);
-        }
-
-        .avatar {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1.5px solid var(--neon-red-bright);
-            box-shadow: 0 0 10px rgba(255, 8, 54, 0.7);
-            background: #1b050a;
-            color: #ff6b85;
-            font-weight: 800;
-            font-size: 13px;
+        /* Верхние бейджи + профиль + переключатель языка */
+        .top-row {
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
+            gap: 8px;
         }
 
-        .username {
-            font-size: 13px;
-            font-weight: 700;
-            color: #f5f5f7;
-            letter-spacing: 0.2px;
-            max-width: 150px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        .top-left-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
         }
 
-        .lang-switch {
+        .tma-pill {
             display: inline-flex;
             align-items: center;
-            padding: 3px;
-            background: var(--panel-bg);
-            border: 1px solid rgba(255, 20, 60, 0.55);
+            gap: 6px;
+            padding: 5px 10px 5px 6px;
             border-radius: 999px;
-            box-shadow: 0 0 14px rgba(255, 8, 54, 0.25);
-            backdrop-filter: blur(8px);
+            background: rgba(14, 4, 8, 0.86);
+            border: 1.5px solid rgba(255, 24, 64, 0.72);
+            box-shadow: 0 0 14px rgba(255, 18, 60, 0.35), inset 0 0 10px rgba(255, 18, 60, 0.16);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #f4f4f6;
+            white-space: nowrap;
+        }
+
+        .tg-circle-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #37aee2 0%, #1e96c8 100%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tg-circle-icon svg {
+            width: 11px;
+            height: 11px;
+            fill: #ffffff;
+            transform: translateX(-0.5px);
+        }
+
+        .user-mini-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px 3px 3px;
+            border-radius: 999px;
+            background: rgba(18, 4, 10, 0.88);
+            border: 1px solid rgba(255, 50, 90, 0.65);
+            max-width: 112px;
+        }
+
+        .user-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #2b050d;
+            color: #ff6b85;
+            font-size: 10px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .user-nick {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #ffd6de;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .top-right-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .bot-active-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px 5px 6px;
+            border-radius: 999px;
+            background: rgba(8, 22, 12, 0.88);
+            border: 1.5px solid rgba(41, 232, 87, 0.72);
+            box-shadow: 0 0 14px rgba(41, 232, 87, 0.28), inset 0 0 8px rgba(41, 232, 87, 0.14);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #48f572;
+            white-space: nowrap;
+        }
+
+        .check-badge-green {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #19c844;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .check-badge-green svg {
+            width: 11px;
+            height: 11px;
+            stroke: #ffffff;
+            stroke-width: 2.8;
+            fill: none;
+        }
+
+        .lang-box {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px;
+            border-radius: 999px;
+            background: rgba(16, 4, 9, 0.9);
+            border: 1px solid rgba(255, 30, 70, 0.65);
         }
 
         .lang-btn {
             border: none;
             background: transparent;
             color: #b8b8c2;
-            font-size: 12px;
+            font-size: 10px;
             font-weight: 800;
-            letter-spacing: 0.8px;
-            padding: 5px 11px;
+            padding: 3px 6px;
             border-radius: 999px;
             cursor: pointer;
-            transition: all 0.2s ease;
         }
 
         .lang-btn.active {
-            background: linear-gradient(135deg, #ff1744, #a80020);
+            background: linear-gradient(180deg, #ff244d, #a6001f);
             color: #ffffff;
-            box-shadow: 0 0 12px rgba(255, 23, 68, 0.7);
+            box-shadow: 0 0 8px rgba(255, 24, 64, 0.65);
         }
 
-        /* Центральный медальон PULS с пульсом ТОЛЬКО над надписью в круге */
-        .hero-badge-wrap {
+        /* Центральный круг PULS с пульсом ТОЛЬКО над логотипом PULS */
+        .hero-orb {
             position: relative;
+            width: 224px;
+            height: 224px;
+            margin: 0 auto;
             display: flex;
-            justify-content: center;
             align-items: center;
-            margin: 2px auto 0;
-            width: 236px;
-            height: 236px;
+            justify-content: center;
         }
 
-        .pulse-ring-outer {
+        .orb-aura {
             position: absolute;
             inset: 6px;
             border-radius: 50%;
-            border: 2px solid rgba(255, 18, 60, 0.85);
-            box-shadow:
-                0 0 24px rgba(255, 8, 54, 0.75),
-                inset 0 0 24px rgba(255, 8, 54, 0.45);
-            animation: ringBreath 2.2s ease-in-out infinite;
+            background: radial-gradient(circle, rgba(255, 18, 60, 0.26) 38%, rgba(160, 0, 30, 0.12) 65%, transparent 74%);
+            box-shadow: 0 0 38px rgba(255, 14, 54, 0.65);
+            animation: orbGlow 2.4s ease-in-out infinite;
         }
 
-        .pulse-ring-inner {
+        @keyframes orbGlow {
+            0%, 100% { transform: scale(1); opacity: 0.92; }
+            50% { transform: scale(1.03); opacity: 1; }
+        }
+
+        .orb-ring-1 {
             position: absolute;
-            inset: 20px;
+            inset: 12px;
             border-radius: 50%;
-            border: 1px solid rgba(255, 90, 120, 0.45);
-            background: radial-gradient(circle at 50% 45%, rgba(255, 12, 56, 0.24), rgba(10, 2, 5, 0.92) 72%);
+            border: 2.5px solid #ff1a45;
+            box-shadow: 0 0 18px rgba(255, 18, 60, 0.85), inset 0 0 16px rgba(255, 18, 60, 0.45);
         }
 
-        @keyframes ringBreath {
-            0%, 100% {
-                transform: scale(1);
-                box-shadow: 0 0 22px rgba(255, 8, 54, 0.7), inset 0 0 20px rgba(255, 8, 54, 0.4);
-            }
-            50% {
-                transform: scale(1.025);
-                box-shadow: 0 0 34px rgba(255, 25, 70, 0.95), inset 0 0 30px rgba(255, 25, 70, 0.65);
-            }
+        .orb-ring-2 {
+            position: absolute;
+            inset: 22px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 90, 120, 0.72);
+            background: radial-gradient(circle at 50% 42%, rgba(72, 4, 16, 0.82), rgba(10, 2, 5, 0.95) 75%);
         }
 
-        .hero-content {
+        .orb-ring-3 {
+            position: absolute;
+            inset: 31px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 45, 85, 0.36);
+        }
+
+        .orb-core {
             position: relative;
-            z-index: 3;
-            width: 176px;
+            z-index: 4;
+            width: 158px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            transform: translateY(-2px);
         }
 
         /* Кардиограмма строго над надписью PULS внутри круга */
-        .circle-ecg-box {
-            width: 152px;
-            height: 46px;
-            margin-bottom: -4px;
+        .ecg-above-puls {
+            width: 146px;
+            height: 44px;
+            margin-bottom: -3px;
             overflow: hidden;
         }
 
-        .circle-ecg-svg {
+        .ecg-above-puls svg {
             width: 100%;
             height: 100%;
             display: block;
         }
 
-        .circle-ecg-track {
+        .ecg-base {
             fill: none;
-            stroke: rgba(255, 35, 75, 0.22);
-            stroke-width: 2.2;
+            stroke: rgba(255, 45, 85, 0.25);
+            stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
 
-        .circle-ecg-beam {
+        .ecg-pulse-runner {
             fill: none;
-            stroke: #ff2a55;
-            stroke-width: 3.4;
+            stroke: #ff335c;
+            stroke-width: 3.3;
             stroke-linecap: round;
             stroke-linejoin: round;
-            filter: drop-shadow(0 0 6px #ff0836) drop-shadow(0 0 12px #ff2a55);
-            stroke-dasharray: 52 220;
-            stroke-dashoffset: 272;
-            animation: circlePulseRun 1.8s linear infinite;
+            filter: drop-shadow(0 0 6px #ff123c) drop-shadow(0 0 12px #ff335c);
+            stroke-dasharray: 48 210;
+            stroke-dashoffset: 258;
+            animation: ecgSweep 1.75s linear infinite;
         }
 
-        @keyframes circlePulseRun {
-            0% { stroke-dashoffset: 272; }
+        @keyframes ecgSweep {
+            0% { stroke-dashoffset: 258; }
             100% { stroke-dashoffset: 0; }
         }
 
-        .puls-logo-text {
-            font-size: 42px;
+        .puls-3d-title {
+            font-size: 43px;
             font-weight: 950;
-            letter-spacing: 3px;
-            line-height: 1;
+            letter-spacing: 2.5px;
+            line-height: 0.98;
             text-transform: uppercase;
-            background: linear-gradient(180deg, #ffffff 0%, #ff7a92 38%, #ff0836 72%, #8a0019 100%);
+            background: linear-gradient(180deg, #ffb3c1 0%, #ff264f 34%, #b50022 72%, #5c0011 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 14px rgba(255, 12, 56, 0.85));
+            filter: drop-shadow(0 2px 0 #3a000b) drop-shadow(0 0 14px rgba(255, 22, 62, 0.85));
         }
 
-        /* Заголовок над таймером */
-        .countdown-caption {
+        /* Заголовок и скошенная рамка таймера */
+        .timer-section {
+            margin-top: -2px;
+        }
+
+        .timer-title {
             text-align: center;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 1.6px;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: #f3f4f6;
-            text-shadow: 0 0 12px rgba(255, 18, 60, 0.5);
+            color: #f8fafc;
+            text-shadow: 0 0 12px rgba(255, 24, 64, 0.55);
             margin-bottom: 6px;
         }
 
-        /* Кибер-рамка таймера */
-        .timer-frame {
-            background: var(--panel-bg);
-            border: 1.5px solid rgba(255, 20, 60, 0.75);
-            border-radius: 14px;
-            padding: 12px 8px 10px;
-            box-shadow:
-                0 0 22px rgba(255, 8, 54, 0.35),
-                inset 0 0 18px rgba(255, 8, 54, 0.16);
-            backdrop-filter: blur(8px);
+        .hex-timer-frame {
+            position: relative;
+            background: linear-gradient(180deg, rgba(28, 3, 10, 0.82), rgba(10, 2, 5, 0.88));
+            border: 2px solid #ff1b46;
+            border-radius: 10px;
+            clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 18px, 100% calc(100% - 18px), calc(100% - 14px) 100%, 14px 100%, 0% calc(100% - 18px), 0% 18px);
+            box-shadow: 0 0 22px rgba(255, 18, 60, 0.45), inset 0 0 18px rgba(255, 18, 60, 0.22);
+            padding: 11px 6px 9px;
         }
 
-        .timer-row {
+        .hex-timer-frame::before {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border: 1px solid rgba(255, 90, 120, 0.42);
+            clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 12px) 100%, 12px 100%, 0% calc(100% - 16px), 0% 16px);
+            pointer-events: none;
+        }
+
+        .timer-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             align-items: center;
         }
 
-        .timer-cell {
+        .timer-slot {
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 0 4px;
+            padding: 0 2px;
         }
 
-        .timer-cell:not(:last-child)::after {
+        .timer-slot:not(:last-child)::after {
             content: "";
             position: absolute;
             right: 0;
-            top: 12%;
-            height: 76%;
-            width: 1px;
-            background: linear-gradient(180deg, transparent, rgba(255, 35, 75, 0.65), transparent);
+            top: 8%;
+            height: 84%;
+            width: 1.5px;
+            background: linear-gradient(180deg, rgba(255, 40, 80, 0.15), #ff2650 50%, rgba(255, 40, 80, 0.15));
         }
 
-        .timer-num {
-            font-size: 27px;
+        .timer-digits {
+            font-size: 28px;
             font-weight: 900;
-            line-height: 1.05;
+            line-height: 1.02;
             font-variant-numeric: tabular-nums;
-            background: linear-gradient(180deg, #ff99ac 0%, #ff1744 55%, #b30021 100%);
+            background: linear-gradient(180deg, #ff9eb0 0%, #ff264f 52%, #a80020 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 10px rgba(255, 16, 56, 0.65));
+            filter: drop-shadow(0 0 10px rgba(255, 22, 62, 0.7));
         }
 
-        .timer-unit {
-            margin-top: 5px;
+        .timer-sub {
+            margin-top: 4px;
             font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            color: #e4e4e7;
+        }
+
+        /* Линия TOGETHER WE GROW + статус майнера */
+        .grow-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 6px 4px 2px;
+        }
+
+        .grow-divider::before,
+        .grow-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 45, 85, 0.75), rgba(255, 160, 180, 0.9));
+        }
+
+        .grow-divider::after {
+            background: linear-gradient(90deg, rgba(255, 160, 180, 0.9), rgba(255, 45, 85, 0.75), transparent);
+        }
+
+        .grow-text {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2.2px;
+            text-transform: uppercase;
+            color: #ffd1da;
+            text-shadow: 0 0 10px rgba(255, 24, 64, 0.65);
+            white-space: nowrap;
+        }
+
+        .status-line {
+            text-align: center;
+            font-size: 11px;
             font-weight: 700;
             letter-spacing: 1px;
             text-transform: uppercase;
-            color: #d4d4d8;
-        }
-
-        /* Строка статуса майнера */
-        .miner-status {
-            text-align: center;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1.1px;
-            text-transform: uppercase;
             color: #ff6b85;
-            text-shadow: 0 0 10px rgba(255, 16, 56, 0.55);
-            margin-top: 4px;
+            text-shadow: 0 0 10px rgba(255, 20, 60, 0.55);
+            margin-top: 2px;
         }
 
-        .miner-status.is-running {
-            color: var(--neon-green);
-            text-shadow: 0 0 12px rgba(0, 255, 136, 0.7);
+        .status-line.running {
+            color: var(--green-neon);
+            text-shadow: 0 0 12px rgba(41, 232, 87, 0.75);
         }
 
-        /* Счётчик участников */
-        .stats-frame {
-            background: var(--panel-bg);
-            border: 1.5px solid rgba(255, 20, 60, 0.65);
-            border-radius: 14px;
-            padding: 10px 14px;
+        /* Нижние блоки поверх сцены с участниками */
+        .bottom-stack {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 42px;
+        }
+
+        /* Панель JOINED PLAYERS 245,728 */
+        .players-panel {
+            position: relative;
+            background: linear-gradient(180deg, rgba(30, 3, 10, 0.84), rgba(10, 2, 5, 0.9));
+            border: 2px solid #ff1b46;
+            clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px);
+            box-shadow: 0 0 22px rgba(255, 18, 60, 0.45), inset 0 0 16px rgba(255, 18, 60, 0.22);
+            padding: 8px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 0 18px rgba(255, 8, 54, 0.25), inset 0 0 14px rgba(255, 8, 54, 0.12);
-            backdrop-filter: blur(8px);
+            gap: 8px;
         }
 
-        .stats-left {
+        .players-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .players-group-svg {
+            width: 46px;
+            height: 28px;
+            fill: #ff2852;
+            filter: drop-shadow(0 0 8px rgba(255, 30, 70, 0.75));
+            flex-shrink: 0;
+        }
+
+        .players-meta {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.08;
+        }
+
+        .players-caption {
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #f4f4f6;
+        }
+
+        .players-number {
+            font-size: 24px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(180deg, #ff9eb0 0%, #ff264f 55%, #b50022 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(255, 22, 62, 0.7));
+        }
+
+        .chevrons-red {
+            display: inline-flex;
+            gap: 3px;
+            transform: skewX(-18deg);
+            margin-right: 4px;
+        }
+
+        .chevrons-red span {
+            width: 6px;
+            height: 20px;
+            background: linear-gradient(180deg, #ff4d6d, #b30022);
+            box-shadow: 0 0 8px rgba(255, 30, 70, 0.65);
+        }
+
+        /* Зелёная панель Bot Connected! */
+        .bot-connected-panel {
+            background: linear-gradient(180deg, rgba(10, 36, 18, 0.86), rgba(5, 16, 9, 0.92));
+            border: 1.5px solid #29e857;
+            clip-path: polygon(14px 0%, calc(100% - 14px) 0%, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0% calc(100% - 14px), 0% 14px);
+            box-shadow: 0 0 18px rgba(41, 232, 87, 0.35), inset 0 0 14px rgba(41, 232, 87, 0.16);
+            padding: 7px 12px;
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .people-icon {
-            width: 34px;
-            height: 24px;
-            fill: #ff2652;
-            filter: drop-shadow(0 0 8px rgba(255, 24, 68, 0.7));
+        .green-ring-check {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #29e857;
+            box-shadow: 0 0 12px rgba(41, 232, 87, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
         }
 
-        .stats-label {
-            font-size: 11px;
+        .green-ring-check svg {
+            width: 16px;
+            height: 16px;
+            stroke: #3df76a;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .bot-connected-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.18;
+        }
+
+        .bot-connected-title {
+            font-size: 13.5px;
             font-weight: 800;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: #e4e4e7;
+            color: #46f570;
+            text-shadow: 0 0 10px rgba(41, 232, 87, 0.55);
         }
 
-        .stats-count {
-            font-size: 22px;
-            font-weight: 900;
-            font-variant-numeric: tabular-nums;
-            color: #ff476a;
-            text-shadow: 0 0 12px rgba(255, 24, 68, 0.7);
+        .bot-connected-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: #e4f7ea;
         }
 
-        /* Бегущая строка с юзернеймами */
-        .ticker-frame {
-            background: var(--panel-bg);
-            border: 1px solid rgba(255, 20, 60, 0.55);
-            border-radius: 12px;
+        /* Бегущая строка онлайн-участников */
+        .online-ticker {
+            background: rgba(14, 3, 8, 0.84);
+            border: 1px solid rgba(255, 30, 70, 0.55);
+            border-radius: 8px;
             overflow: hidden;
-            padding: 8px 0;
-            box-shadow: 0 0 14px rgba(255, 8, 54, 0.2);
-            backdrop-filter: blur(8px);
+            padding: 5px 0;
         }
 
-        .ticker-track {
+        .online-ticker-track {
             display: flex;
             width: max-content;
-            animation: tickerScroll 24s linear infinite;
+            animation: scrollUsers 22s linear infinite;
         }
 
-        .ticker-item {
+        .online-user-item {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            margin-right: 22px;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #e4e4e7;
+            gap: 5px;
+            margin-right: 18px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #f4f4f6;
         }
 
-        .ticker-dot {
+        .online-user-item.me {
+            color: #65ff92;
+        }
+
+        .dot-live {
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: var(--neon-green);
-            box-shadow: 0 0 7px var(--neon-green);
+            background: #29e857;
+            box-shadow: 0 0 6px #29e857;
         }
 
-        .ticker-item.is-me {
-            color: #ffffff;
-            font-weight: 800;
-            text-shadow: 0 0 8px rgba(255, 59, 92, 0.9);
-        }
-
-        @keyframes tickerScroll {
+        @keyframes scrollUsers {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
         }
 
-        /* Нижняя кнопка присоединения */
-        .join-cta {
+        /* Кнопка JOIN PULS >> */
+        .join-action-btn {
             width: 100%;
-            padding: 15px 20px;
-            border-radius: 14px;
-            border: 1.5px solid rgba(255, 90, 120, 0.85);
-            background: linear-gradient(180deg, rgba(255, 20, 60, 0.85) 0%, rgba(135, 0, 26, 0.92) 100%);
+            padding: 13px 18px;
+            border: 2px solid #ff264f;
+            background: linear-gradient(180deg, rgba(165, 6, 36, 0.88) 0%, rgba(56, 2, 13, 0.94) 55%, rgba(125, 4, 27, 0.9) 100%);
+            clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0% 50%);
+            box-shadow: 0 0 24px rgba(255, 18, 60, 0.55), inset 0 0 16px rgba(255, 50, 90, 0.35);
             color: #ffffff;
-            font-size: 16px;
-            font-weight: 900;
+            font-size: 19px;
+            font-weight: 950;
+            font-style: italic;
             letter-spacing: 2px;
             text-transform: uppercase;
             cursor: pointer;
-            box-shadow: 0 0 24px rgba(255, 12, 56, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-            transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+            transition: transform 0.14s ease, box-shadow 0.2s ease;
         }
 
-        .join-cta:active {
+        .join-action-btn:active {
             transform: scale(0.98);
         }
 
-        .join-cta.joined {
-            background: rgba(10, 28, 18, 0.85);
-            border-color: var(--neon-green);
-            color: var(--neon-green);
-            box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+        .join-action-btn.joined {
+            border-color: #29e857;
+            background: linear-gradient(180deg, rgba(16, 66, 30, 0.92), rgba(6, 24, 11, 0.96));
+            color: #48f572;
+            box-shadow: 0 0 20px rgba(41, 232, 87, 0.45);
             cursor: default;
         }
 
-        .footer-brand {
-            text-align: center;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 3.5px;
+        /* Нижняя подпись PULS NETWORK */
+        .bottom-network-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 4.5px;
             text-transform: uppercase;
-            color: rgba(255, 120, 145, 0.55);
-            margin-top: 2px;
+            color: #e48496;
+            padding-top: 2px;
+        }
+
+        .bottom-network-label::before,
+        .bottom-network-label::after {
+            content: "";
+            flex: 1;
+            max-width: 78px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 50, 90, 0.65));
+        }
+
+        .bottom-network-label::after {
+            background: linear-gradient(90deg, rgba(255, 50, 90, 0.65), transparent);
         }
     </style>
 </head>
 <body>
-    <div class="bg-scene" aria-hidden="true">
-        <div class="circuit-layer"></div>
-        <div class="globe-horizon"></div>
-        <div class="crowd-silhouettes"></div>
-    </div>
+    <canvas id="bg-scene-canvas" aria-hidden="true"></canvas>
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-    <canvas id="snow-canvas"></canvas>
+    <div class="app-shell">
+        <!-- Верхняя строка -->
+        <header class="top-row">
+            <div class="top-left-group">
+                <div class="tma-pill">
+                    <span class="tg-circle-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M21.4 3.6L2.7 10.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.2-.5-1.8-1.2-1.4z"/></svg>
+                    </span>
+                    <span>Telegram Mini App</span>
+                </div>
 
-    <main class="app-container">
-        <!-- Верхняя панель: профиль и переключатель языка -->
-        <header class="top-bar">
-            <div class="user-pill">
-                <img id="user-avatar" class="avatar" src="" alt="" style="display: none;">
-                <div id="user-avatar-fallback" class="avatar">P</div>
-                <span id="user-name" class="username">@guest</span>
+                <div class="user-mini-pill" title="Telegram profile">
+                    <img id="tg-avatar" class="user-avatar" src="" alt="" style="display:none;">
+                    <span id="tg-avatar-fallback" class="user-avatar">P</span>
+                    <span id="tg-username" class="user-nick">@guest</span>
+                </div>
             </div>
 
-            <div class="lang-switch" role="group" aria-label="Language switcher">
-                <button type="button" id="btn-ru" class="lang-btn active" onclick="switchLang('ru')">RU</button>
-                <button type="button" id="btn-en" class="lang-btn" onclick="switchLang('en')">EN</button>
+            <div class="top-right-group">
+                <div class="bot-active-pill">
+                    <span class="check-badge-green" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7.5"/></svg>
+                    </span>
+                    <span id="bot-active-label">Bot Active</span>
+                </div>
+
+                <div class="lang-box" role="group" aria-label="Language">
+                    <button type="button" id="lang-ru" class="lang-btn" onclick="setLanguage('ru')">RU</button>
+                    <button type="button" id="lang-en" class="lang-btn active" onclick="setLanguage('en')">EN</button>
+                </div>
             </div>
         </header>
 
-        <!-- Логотип PULS в круге с пульсом ТОЛЬКО над надписью -->
-        <section class="hero-badge-wrap">
-            <div class="pulse-ring-outer"></div>
-            <div class="pulse-ring-inner"></div>
-            <div class="hero-content">
-                <div class="circle-ecg-box" aria-hidden="true">
-                    <svg class="circle-ecg-svg" viewBox="0 0 160 50" preserveAspectRatio="none">
-                        <path class="circle-ecg-track" d="M 10 38 L 36 38 L 46 24 L 56 44 L 68 8 L 80 46 L 92 22 L 104 38 L 150 38" />
-                        <path class="circle-ecg-beam" d="M 10 38 L 36 38 L 46 24 L 56 44 L 68 8 L 80 46 L 92 22 L 104 38 L 150 38" />
+        <!-- Круг PULS с пульсирующей линией ТОЛЬКО над надписью PULS -->
+        <section class="hero-orb">
+            <div class="orb-aura"></div>
+            <div class="orb-ring-1"></div>
+            <div class="orb-ring-2"></div>
+            <div class="orb-ring-3"></div>
+            <div class="orb-core">
+                <div class="ecg-above-puls" aria-hidden="true">
+                    <svg viewBox="0 0 156 48" preserveAspectRatio="none">
+                        <path class="ecg-base" d="M 8 36 L 34 36 L 44 22 L 54 42 L 66 7 L 78 44 L 90 20 L 102 36 L 148 36" />
+                        <path class="ecg-pulse-runner" d="M 8 36 L 34 36 L 44 22 L 54 42 L 66 7 L 78 44 L 90 20 L 102 36 L 148 36" />
                     </svg>
                 </div>
-                <div class="puls-logo-text">PULS</div>
+                <div class="puls-3d-title">PULS</div>
             </div>
         </section>
 
-        <!-- Таймер обратного отсчёта до 1 декабря 2026 -->
-        <section>
-            <div id="countdown-caption" class="countdown-caption">МАЙНЕР ЗАПУСКАЕТСЯ ЧЕРЕЗ</div>
-            <div class="timer-frame">
-                <div class="timer-row">
-                    <div class="timer-cell">
-                        <span id="days" class="timer-num">00</span>
-                        <span id="label-days" class="timer-unit">ДНЕЙ</span>
+        <!-- Таймер обратного отсчёта до 1 декабря 2026 года -->
+        <section class="timer-section">
+            <div id="timer-caption" class="timer-title">MINER LAUNCHES IN</div>
+            <div class="hex-timer-frame">
+                <div class="timer-grid">
+                    <div class="timer-slot">
+                        <span id="t-days" class="timer-digits">00</span>
+                        <span id="lbl-days" class="timer-sub">DAYS</span>
                     </div>
-                    <div class="timer-cell">
-                        <span id="hours" class="timer-num">00</span>
-                        <span id="label-hours" class="timer-unit">ЧАСОВ</span>
+                    <div class="timer-slot">
+                        <span id="t-hours" class="timer-digits">00</span>
+                        <span id="lbl-hours" class="timer-sub">HOURS</span>
                     </div>
-                    <div class="timer-cell">
-                        <span id="minutes" class="timer-num">00</span>
-                        <span id="label-minutes" class="timer-unit">МИНУТ</span>
+                    <div class="timer-slot">
+                        <span id="t-minutes" class="timer-digits">00</span>
+                        <span id="lbl-minutes" class="timer-sub">MINUTES</span>
                     </div>
-                    <div class="timer-cell">
-                        <span id="seconds" class="timer-num">00</span>
-                        <span id="label-seconds" class="timer-unit">СЕКУНД</span>
+                    <div class="timer-slot">
+                        <span id="t-seconds" class="timer-digits">00</span>
+                        <span id="lbl-seconds" class="timer-sub">SECONDS</span>
                     </div>
                 </div>
             </div>
-            <div id="miner-status" class="miner-status">МАЙНЕР СКОРО ЗАПУСКАЕТСЯ</div>
+
+            <div class="grow-divider">
+                <span id="grow-label" class="grow-text">TOGETHER WE GROW</span>
+            </div>
+            <div id="miner-status-msg" class="status-line">MINER IS STARTING SOON</div>
         </section>
 
-        <!-- Счётчик участников и бегущая строка -->
-        <section style="display: flex; flex-direction: column; gap: 10px;">
-            <div class="stats-frame">
-                <div class="stats-left">
-                    <svg class="people-icon" viewBox="0 0 48 32" aria-hidden="true">
-                        <circle cx="24" cy="9" r="5.5" />
-                        <path d="M13 27c0-5.5 4.9-9.5 11-9.5s11 4 11 9.5v2H13v-2z" />
-                        <circle cx="11" cy="12" r="4.2" />
-                        <path d="M2 27c0-4.2 3.8-7.5 9-7.5 1.4 0 2.7.3 3.9.8-1.8 1.9-2.9 4.2-2.9 6.7v2H2v-2z" />
-                        <circle cx="37" cy="12" r="4.2" />
-                        <path d="M46 27c0-4.2-3.8-7.5-9-7.5-1.4 0-2.7.3-3.9.8 1.8 1.9 2.9 4.2 2.9 6.7v2H46v-2z" />
+        <!-- Нижние блоки: счётчик, статус бота, бегущая строка, кнопка JOIN PULS >> -->
+        <section class="bottom-stack">
+            <div class="players-panel">
+                <div class="players-left">
+                    <svg class="players-group-svg" viewBox="0 0 64 38" aria-hidden="true">
+                        <circle cx="32" cy="11" r="6.5" />
+                        <path d="M18 34c0-6.8 6.2-12 14-12s14 5.2 14 12v2H18v-2z" />
+                        <circle cx="15" cy="14" r="5" />
+                        <path d="M3 34c0-5.2 4.8-9.2 11.5-9.2 1.8 0 3.5.4 5 1-2.3 2.4-3.7 5.3-3.7 8.4v2H3v-2z" />
+                        <circle cx="49" cy="14" r="5" />
+                        <path d="M61 34c0-5.2-4.8-9.2-11.5-9.2-1.8 0-3.5.4-5 1 2.3 2.4 3.7 5.3 3.7 8.4v2H61v-2z" />
                     </svg>
-                    <span id="stats-label" class="stats-label">ПРИСОЕДИНИЛИСЬ</span>
+                    <div class="players-meta">
+                        <span id="players-caption" class="players-caption">JOINED PLAYERS</span>
+                        <span id="players-count" class="players-number">245,728</span>
+                    </div>
                 </div>
-                <span id="joined-count" class="stats-count">245,728</span>
+                <div class="chevrons-red" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </div>
             </div>
 
-            <div class="ticker-frame">
-                <div id="ticker-track" class="ticker-track"></div>
+            <div class="bot-connected-panel">
+                <div class="green-ring-check" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><polyline points="4.5 12.5 10 18 19.5 6.5"/></svg>
+                </div>
+                <div class="bot-connected-text">
+                    <span id="bot-conn-title" class="bot-connected-title">Bot Connected!</span>
+                    <span id="bot-conn-sub" class="bot-connected-sub">Welcome to PULS Network, brother!</span>
+                </div>
             </div>
+
+            <div class="online-ticker">
+                <div id="online-ticker-track" class="online-ticker-track"></div>
+            </div>
+
+            <button type="button" id="join-puls-btn" class="join-action-btn">
+                <span id="join-btn-text">JOIN PULS</span>
+                <span aria-hidden="true">&raquo;</span>
+            </button>
+
+            <div class="bottom-network-label">PULS NETWORK</div>
         </section>
-
-        <!-- Кнопка присоединения и подпись сети -->
-        <footer>
-            <button type="button" id="join-btn" class="join-cta">ПРИСОЕДИНИТЬСЯ</button>
-            <div class="footer-brand">PULS NETWORK</div>
-        </footer>
-    </main>
+    </div>
 
     <script>
-        const i18n = {
-            ru: {
-                countdownCaption: 'МАЙНЕР ЗАПУСКАЕТСЯ ЧЕРЕЗ',
-                days: 'ДНЕЙ',
-                hours: 'ЧАСОВ',
-                minutes: 'МИНУТ',
-                seconds: 'СЕКУНД',
-                minerSoon: 'МАЙНЕР СКОРО ЗАПУСКАЕТСЯ',
-                minerRunning: 'МАЙНЕР ЗАПУЩЕН',
-                statsLabel: 'ПРИСОЕДИНИЛИСЬ',
-                joinBtn: 'ПРИСОЕДИНИТЬСЯ',
-                joinedBtn: 'ВЫ В СПИСКЕ ✓'
-            },
+        const copy = {
             en: {
-                countdownCaption: 'MINER LAUNCHES IN',
+                botActive: 'Bot Active',
+                timerCaption: 'MINER LAUNCHES IN',
                 days: 'DAYS',
                 hours: 'HOURS',
                 minutes: 'MINUTES',
                 seconds: 'SECONDS',
+                grow: 'TOGETHER WE GROW',
                 minerSoon: 'MINER IS STARTING SOON',
-                minerRunning: 'MINER IS RUNNING',
-                statsLabel: 'JOINED PLAYERS',
+                minerLive: 'MINER IS RUNNING',
+                playersCaption: 'JOINED PLAYERS',
+                botConnTitle: 'Bot Connected!',
+                botConnSub: 'Welcome to PULS Network, brother!',
                 joinBtn: 'JOIN PULS',
-                joinedBtn: 'YOU ARE IN LIST ✓'
+                joinedBtn: 'IN PULS LIST ✓'
+            },
+            ru: {
+                botActive: 'Бот активен',
+                timerCaption: 'МАЙНЕР ЗАПУСКАЕТСЯ ЧЕРЕЗ',
+                days: 'ДНЕЙ',
+                hours: 'ЧАСОВ',
+                minutes: 'МИНУТ',
+                seconds: 'СЕКУНД',
+                grow: 'ВМЕСТЕ МЫ РАСТЁМ',
+                minerSoon: 'МАЙНЕР СКОРО ЗАПУСКАЕТСЯ',
+                minerLive: 'МАЙНЕР ЗАПУЩЕН',
+                playersCaption: 'ПРИСОЕДИНИЛИСЬ',
+                botConnTitle: 'Бот подключён!',
+                botConnSub: 'Добро пожаловать в PULS Network!',
+                joinBtn: 'ПРИСОЕДИНИТЬСЯ',
+                joinedBtn: 'ВЫ В СПИСКЕ ✓'
             }
         };
 
-        let currentLang = localStorage.getItem('puls_lang') || 'ru';
-        let timerFinished = false;
+        let activeLang = localStorage.getItem('puls_lang') || 'en';
+        let countdownDone = false;
 
-        function applyLanguage(lang) {
-            currentLang = i18n[lang] ? lang : 'ru';
-            localStorage.setItem('puls_lang', currentLang);
-            document.documentElement.lang = currentLang;
+        function setLanguage(lang) {
+            activeLang = copy[lang] ? lang : 'en';
+            localStorage.setItem('puls_lang', activeLang);
+            document.documentElement.lang = activeLang;
 
-            document.getElementById('btn-ru').classList.toggle('active', currentLang === 'ru');
-            document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
+            document.getElementById('lang-ru').classList.toggle('active', activeLang === 'ru');
+            document.getElementById('lang-en').classList.toggle('active', activeLang === 'en');
 
-            const t = i18n[currentLang];
-            document.getElementById('countdown-caption').textContent = t.countdownCaption;
-            document.getElementById('label-days').textContent = t.days;
-            document.getElementById('label-hours').textContent = t.hours;
-            document.getElementById('label-minutes').textContent = t.minutes;
-            document.getElementById('label-seconds').textContent = t.seconds;
-            document.getElementById('stats-label').textContent = t.statsLabel;
+            const c = copy[activeLang];
+            document.getElementById('bot-active-label').textContent = c.botActive;
+            document.getElementById('timer-caption').textContent = c.timerCaption;
+            document.getElementById('lbl-days').textContent = c.days;
+            document.getElementById('lbl-hours').textContent = c.hours;
+            document.getElementById('lbl-minutes').textContent = c.minutes;
+            document.getElementById('lbl-seconds').textContent = c.seconds;
+            document.getElementById('grow-label').textContent = c.grow;
+            document.getElementById('players-caption').textContent = c.playersCaption;
+            document.getElementById('bot-conn-title').textContent = c.botConnTitle;
+            document.getElementById('bot-conn-sub').textContent = c.botConnSub;
 
-            const statusEl = document.getElementById('miner-status');
-            statusEl.textContent = timerFinished ? t.minerRunning : t.minerSoon;
-            statusEl.classList.toggle('is-running', timerFinished);
+            const statusEl = document.getElementById('miner-status-msg');
+            statusEl.textContent = countdownDone ? c.minerLive : c.minerSoon;
+            statusEl.classList.toggle('running', countdownDone);
 
-            const joinBtn = document.getElementById('join-btn');
-            joinBtn.textContent = isJoined ? t.joinedBtn : t.joinBtn;
+            document.getElementById('join-btn-text').textContent = hasJoined ? c.joinedBtn : c.joinBtn;
         }
 
-        function switchLang(lang) {
-            applyLanguage(lang);
-        }
-
-        // Инициализация Telegram WebApp
+        // Данные пользователя Telegram WebApp
         const tg = window.Telegram?.WebApp;
-        let currentUsername = '@guest';
+        let activeUserHandle = '@guest';
 
         if (tg) {
             tg.ready();
             tg.expand();
-            if (tg.setHeaderColor) tg.setHeaderColor('#040204');
-            if (tg.setBackgroundColor) tg.setBackgroundColor('#040204');
+            if (tg.setHeaderColor) tg.setHeaderColor('#030102');
+            if (tg.setBackgroundColor) tg.setBackgroundColor('#030102');
 
             const user = tg.initDataUnsafe?.user;
             if (user) {
-                currentUsername = user.username ? `@${user.username}` : user.first_name;
-                document.getElementById('user-name').textContent = currentUsername;
+                activeUserHandle = user.username ? `@${user.username}` : user.first_name;
+                document.getElementById('tg-username').textContent = activeUserHandle;
 
-                const avatarImg = document.getElementById('user-avatar');
-                const avatarFallback = document.getElementById('user-avatar-fallback');
-
+                const avatarImg = document.getElementById('tg-avatar');
+                const avatarFallback = document.getElementById('tg-avatar-fallback');
                 if (user.photo_url) {
                     avatarImg.src = user.photo_url;
-                    avatarImg.style.display = 'block';
+                    avatarImg.style.display = 'inline-flex';
                     avatarFallback.style.display = 'none';
                 } else {
                     avatarFallback.textContent = (user.first_name || 'P')[0].toUpperCase();
@@ -704,138 +904,271 @@
         }
 
         // Таймер обратного отсчёта до 1 декабря 2026 года
-        const targetTimestamp = new Date('2026-12-01T00:00:00').getTime();
+        const deadlineMs = new Date('2026-12-01T00:00:00').getTime();
 
-        function updateCountdown() {
-            const now = Date.now();
-            const diff = targetTimestamp - now;
-            const statusEl = document.getElementById('miner-status');
+        function tickCountdown() {
+            const diff = deadlineMs - Date.now();
+            const statusEl = document.getElementById('miner-status-msg');
 
             if (diff <= 0) {
-                timerFinished = true;
-                document.getElementById('days').textContent = '00';
-                document.getElementById('hours').textContent = '00';
-                document.getElementById('minutes').textContent = '00';
-                document.getElementById('seconds').textContent = '00';
-                statusEl.textContent = i18n[currentLang].minerRunning;
-                statusEl.classList.add('is-running');
+                countdownDone = true;
+                document.getElementById('t-days').textContent = '00';
+                document.getElementById('t-hours').textContent = '00';
+                document.getElementById('t-minutes').textContent = '00';
+                document.getElementById('t-seconds').textContent = '00';
+                statusEl.textContent = copy[activeLang].minerLive;
+                statusEl.classList.add('running');
                 return;
             }
 
-            timerFinished = false;
+            countdownDone = false;
             const days = Math.floor(diff / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
             const minutes = Math.floor((diff / (1000 * 60)) % 60);
             const seconds = Math.floor((diff / 1000) % 60);
 
-            document.getElementById('days').textContent = String(days).padStart(2, '0');
-            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
-            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
-            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
-            statusEl.textContent = i18n[currentLang].minerSoon;
-            statusEl.classList.remove('is-running');
+            document.getElementById('t-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('t-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('t-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('t-seconds').textContent = String(seconds).padStart(2, '0');
+            statusEl.textContent = copy[activeLang].minerSoon;
+            statusEl.classList.remove('running');
         }
 
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
+        tickCountdown();
+        setInterval(tickCountdown, 1000);
 
-        // Счётчик участников и бегущая строка
-        const baseCount = 245728;
-        let isJoined = localStorage.getItem('puls_joined') === 'true';
-        const joinBtn = document.getElementById('join-btn');
-        const countEl = document.getElementById('joined-count');
-        const tickerTrack = document.getElementById('ticker-track');
+        // Счётчик, бегущая строка и кнопка присоединения
+        const basePlayers = 245728;
+        let hasJoined = localStorage.getItem('puls_joined') === 'true';
+        const joinBtn = document.getElementById('join-puls-btn');
+        const playersCountEl = document.getElementById('players-count');
+        const tickerTrackEl = document.getElementById('online-ticker-track');
 
-        const seedUsers = [
+        const rosterUsers = [
             '@alex_ton', '@crypto_whale', '@sol_master', '@marina_v',
             '@ivan_1985', '@elena_k', '@tomas_r', '@crypto_hunter',
             '@anastasia_x', '@vitalik_eth', '@max_miner', '@kate_moon'
         ];
 
-        function updateCounter() {
-            const total = baseCount + (isJoined ? 1 : 0);
-            countEl.textContent = total.toLocaleString('en-US');
-        }
+        function refreshPlayersAndTicker() {
+            playersCountEl.textContent = (basePlayers + (hasJoined ? 1 : 0)).toLocaleString('en-US');
+            joinBtn.classList.toggle('joined', hasJoined);
+            document.getElementById('join-btn-text').textContent = hasJoined
+                ? copy[activeLang].joinedBtn
+                : copy[activeLang].joinBtn;
 
-        function renderTicker() {
-            const list = [...seedUsers];
-            if (isJoined && !list.includes(currentUsername)) {
-                list.unshift(currentUsername);
+            const list = [...rosterUsers];
+            if (hasJoined && !list.includes(activeUserHandle)) {
+                list.unshift(activeUserHandle);
             }
-            const doubled = [...list, ...list];
-            tickerTrack.innerHTML = doubled.map(name => {
-                const isMe = isJoined && name === currentUsername;
-                return `
-                    <div class="ticker-item ${isMe ? 'is-me' : ''}">
-                        <span class="ticker-dot"></span>
-                        <span>${name}</span>
-                    </div>
-                `;
+            const loopList = [...list, ...list];
+            tickerTrackEl.innerHTML = loopList.map(nick => {
+                const isMe = hasJoined && nick === activeUserHandle;
+                return `<div class="online-user-item ${isMe ? 'me' : ''}"><span class="dot-live"></span><span>${nick}</span></div>`;
             }).join('');
         }
 
-        function syncJoinedUi() {
-            joinBtn.classList.toggle('joined', isJoined);
-            joinBtn.textContent = isJoined ? i18n[currentLang].joinedBtn : i18n[currentLang].joinBtn;
-            updateCounter();
-            renderTicker();
-        }
-
         joinBtn.addEventListener('click', () => {
-            if (isJoined) return;
-            isJoined = true;
+            if (hasJoined) return;
+            hasJoined = true;
             localStorage.setItem('puls_joined', 'true');
-            syncJoinedUi();
-
+            refreshPlayersAndTicker();
             if (tg?.HapticFeedback) {
                 tg.HapticFeedback.notificationOccurred('success');
             }
         });
 
-        applyLanguage(currentLang);
-        syncJoinedUi();
+        setLanguage(activeLang);
+        refreshPlayersAndTicker();
 
-        // Снежинки на фоне
-        const canvas = document.getElementById('snow-canvas');
-        const ctx = canvas.getContext('2d');
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
+        // Отрисовка фоновой сцены: кибер-схемы, красный глобус и силуэты участников
+        const bgCanvas = document.getElementById('bg-scene-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        function drawBackgroundScene() {
+            const w = bgCanvas.width = window.innerWidth;
+            const h = bgCanvas.height = window.innerHeight;
+            bgCtx.clearRect(0, 0, w, h);
+
+            // Глубокий тёмно-бордовый градиент
+            const skyGrad = bgCtx.createLinearGradient(0, 0, 0, h);
+            skyGrad.addColorStop(0, '#040103');
+            skyGrad.addColorStop(0.32, '#150207');
+            skyGrad.addColorStop(0.58, '#28030b');
+            skyGrad.addColorStop(1, '#040102');
+            bgCtx.fillStyle = skyGrad;
+            bgCtx.fillRect(0, 0, w, h);
+
+            // Свечение за кругом PULS и за глобусом
+            const topGlow = bgCtx.createRadialGradient(w * 0.5, h * 0.24, 10, w * 0.5, h * 0.24, w * 0.52);
+            topGlow.addColorStop(0, 'rgba(255, 22, 62, 0.34)');
+            topGlow.addColorStop(0.55, 'rgba(150, 0, 28, 0.14)');
+            topGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            bgCtx.fillStyle = topGlow;
+            bgCtx.fillRect(0, 0, w, h);
+
+            // Кибер-дорожки по левому и правому краям
+            bgCtx.save();
+            bgCtx.strokeStyle = 'rgba(255, 24, 64, 0.42)';
+            bgCtx.lineWidth = 1.6;
+            bgCtx.shadowColor = '#ff1840';
+            bgCtx.shadowBlur = 8;
+
+            for (let i = 0; i < 6; i++) {
+                const yBase = h * (0.12 + i * 0.11);
+                // Левая дорожка
+                bgCtx.beginPath();
+                bgCtx.moveTo(0, yBase);
+                bgCtx.lineTo(w * 0.14 + (i % 3) * 14, yBase);
+                bgCtx.lineTo(w * 0.2 + (i % 3) * 14, yBase + (i % 2 === 0 ? 18 : -18));
+                bgCtx.lineTo(w * 0.28, yBase + (i % 2 === 0 ? 18 : -18));
+                bgCtx.stroke();
+
+                // Правая дорожка
+                bgCtx.beginPath();
+                bgCtx.moveTo(w, yBase);
+                bgCtx.lineTo(w * 0.86 - (i % 3) * 14, yBase);
+                bgCtx.lineTo(w * 0.8 - (i % 3) * 14, yBase + (i % 2 === 0 ? 18 : -18));
+                bgCtx.lineTo(w * 0.72, yBase + (i % 2 === 0 ? 18 : -18));
+                bgCtx.stroke();
+            }
+            bgCtx.restore();
+
+            // Сетевой красный глобус в средней части
+            const globeCx = w * 0.5;
+            const globeCy = h * 0.62;
+            const globeR = Math.min(w * 0.68, 310);
+
+            bgCtx.save();
+            const globeGrad = bgCtx.createRadialGradient(globeCx, globeCy - globeR * 0.45, 16, globeCx, globeCy, globeR);
+            globeGrad.addColorStop(0, 'rgba(255, 55, 95, 0.55)');
+            globeGrad.addColorStop(0.45, 'rgba(155, 6, 32, 0.34)');
+            globeGrad.addColorStop(0.85, 'rgba(35, 2, 9, 0.75)');
+            globeGrad.addColorStop(1, 'rgba(5, 1, 3, 0)');
+            bgCtx.fillStyle = globeGrad;
+            bgCtx.beginPath();
+            bgCtx.arc(globeCx, globeCy, globeR, 0, Math.PI * 2);
+            bgCtx.fill();
+
+            bgCtx.strokeStyle = 'rgba(255, 60, 100, 0.32)';
+            bgCtx.lineWidth = 1;
+            for (let lat = -2; lat <= 2; lat++) {
+                const yy = globeCy - globeR * 0.55 + lat * 26;
+                bgCtx.beginPath();
+                bgCtx.ellipse(globeCx, yy, globeR * 0.85, Math.max(8, globeR * 0.14), 0, 0, Math.PI * 2);
+                bgCtx.stroke();
+            }
+            for (let lon = -3; lon <= 3; lon++) {
+                bgCtx.beginPath();
+                bgCtx.ellipse(globeCx, globeCy - globeR * 0.25, Math.max(12, Math.abs(lon) * 44), globeR * 0.68, 0, 0, Math.PI * 2);
+                bgCtx.stroke();
+            }
+            bgCtx.restore();
+
+            // Силуэты участников в наушниках с пульсом на куртке
+            const people = [
+                { x: w * 0.5, y: h * 0.67, s: 1.15, main: true },
+                { x: w * 0.24, y: h * 0.69, s: 0.95, main: false },
+                { x: w * 0.76, y: h * 0.69, s: 0.95, main: false },
+                { x: w * 0.11, y: h * 0.72, s: 0.82, main: false },
+                { x: w * 0.89, y: h * 0.72, s: 0.82, main: false },
+                { x: w * 0.36, y: h * 0.71, s: 0.88, main: false },
+                { x: w * 0.64, y: h * 0.71, s: 0.88, main: false }
+            ];
+
+            for (const p of people) {
+                bgCtx.save();
+                bgCtx.translate(p.x, p.y);
+                bgCtx.scale(p.s, p.s);
+
+                // Плечи и капюшон
+                bgCtx.fillStyle = '#090205';
+                bgCtx.beginPath();
+                bgCtx.moveTo(-66, 130);
+                bgCtx.quadraticCurveTo(-58, 36, 0, 32);
+                bgCtx.quadraticCurveTo(58, 36, 66, 130);
+                bgCtx.closePath();
+                bgCtx.fill();
+
+                // Голова
+                bgCtx.beginPath();
+                bgCtx.arc(0, 6, 23, 0, Math.PI * 2);
+                bgCtx.fill();
+
+                // Наушники
+                bgCtx.strokeStyle = '#ff264f';
+                bgCtx.lineWidth = 3.2;
+                bgCtx.beginPath();
+                bgCtx.arc(0, 6, 26, Math.PI * 1.08, Math.PI * 1.92);
+                bgCtx.stroke();
+
+                bgCtx.fillStyle = '#1b0308';
+                bgCtx.fillRect(-29, -4, 7, 22);
+                bgCtx.fillRect(22, -4, 7, 22);
+
+                // Неоновый пульс на спине центрального участника
+                if (p.main) {
+                    bgCtx.strokeStyle = '#ff2b55';
+                    bgCtx.lineWidth = 2.4;
+                    bgCtx.shadowColor = '#ff1840';
+                    bgCtx.shadowBlur = 10;
+                    bgCtx.beginPath();
+                    bgCtx.moveTo(-26, 66);
+                    bgCtx.lineTo(-10, 66);
+                    bgCtx.lineTo(-5, 56);
+                    bgCtx.lineTo(0, 76);
+                    bgCtx.lineTo(6, 48);
+                    bgCtx.lineTo(12, 72);
+                    bgCtx.lineTo(17, 66);
+                    bgCtx.lineTo(28, 66);
+                    bgCtx.stroke();
+                }
+
+                bgCtx.restore();
+            }
+        }
+
+        drawBackgroundScene();
+        window.addEventListener('resize', drawBackgroundScene);
+
+        // Тонкие снежинки поверх фона
+        const snowCanvas = document.getElementById('snow-canvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        let sw = snowCanvas.width = window.innerWidth;
+        let sh = snowCanvas.height = window.innerHeight;
 
         window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
+            sw = snowCanvas.width = window.innerWidth;
+            sh = snowCanvas.height = window.innerHeight;
         });
 
-        const flakes = Array.from({ length: 42 }, () => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            r: Math.random() * 1.7 + 0.6,
-            vy: Math.random() * 0.55 + 0.2,
-            vx: (Math.random() - 0.5) * 0.3,
-            alpha: Math.random() * 0.28 + 0.08
+        const particles = Array.from({ length: 36 }, () => ({
+            x: Math.random() * sw,
+            y: Math.random() * sh,
+            r: Math.random() * 1.6 + 0.5,
+            vy: Math.random() * 0.5 + 0.2,
+            vx: (Math.random() - 0.5) * 0.28,
+            a: Math.random() * 0.25 + 0.08
         }));
 
-        function renderSnow() {
-            ctx.clearRect(0, 0, width, height);
-            for (const f of flakes) {
-                ctx.beginPath();
-                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-                ctx.fill();
+        function animateSnow() {
+            snowCtx.clearRect(0, 0, sw, sh);
+            for (const pt of particles) {
+                snowCtx.beginPath();
+                snowCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(255, 255, 255, ${pt.a})`;
+                snowCtx.fill();
 
-                f.y += f.vy;
-                f.x += f.vx;
-
-                if (f.y > height) {
-                    f.y = -4;
-                    f.x = Math.random() * width;
-                }
-                if (f.x > width) f.x = 0;
-                if (f.x < 0) f.x = width;
+                pt.y += pt.vy;
+                pt.x += pt.vx;
+                if (pt.y > sh) { pt.y = -4; pt.x = Math.random() * sw; }
+                if (pt.x > sw) pt.x = 0;
+                if (pt.x < 0) pt.x = sw;
             }
-            requestAnimationFrame(renderSnow);
+            requestAnimationFrame(animateSnow);
         }
-        renderSnow();
+        animateSnow();
     </script>
 </body>
 </html>
